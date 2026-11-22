@@ -6,6 +6,79 @@
       "description": "Stable FoxFW2.0 releases.",
       "versions": [
         {
+          "version": "2.1.1",
+          "changelog": "",
+          "timestamp": 1795342370,
+          "files": [
+            {
+              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.1.1/flipper-z-f7-firmware-foxfw-v2.1.1.elf",
+              "target": "f7",
+              "type": "firmware_elf",
+              "sha256": "55edf8e19676ca6492ee6a0b3195e864a1e5f93f181c52226abc07aea86772fd"
+            },
+            {
+              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.1.1/flipper-z-f7-full-foxfw-v2.1.1.bin",
+              "target": "f7",
+              "type": "full_bin",
+              "sha256": "2f8bffb89d371834acf38c0cb3b6efa15364ecf3a2d725f2271db7c7035dc184"
+            },
+            {
+              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.1.1/flipper-z-f7-full-foxfw-v2.1.1.dfu",
+              "target": "f7",
+              "type": "full_dfu",
+              "sha256": "ddea3383128a4695ed8c059bc8fac67a2a58c5bfb765e2256859e824156f8b9c"
+            },
+            {
+              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.1.1/flipper-z-f7-full-foxfw-v2.1.1.json",
+              "target": "f7",
+              "type": "full_json",
+              "sha256": "1d1a1c3f5cb4301b92dc17470a2ebaab7efc4e28ab11ec06e259629d7890788e"
+            },
+            {
+              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.1.1/flipper-z-f7-sdk-foxfw-v2.1.1.zip",
+              "target": "f7",
+              "type": "sdk_zip",
+              "sha256": "2faca4266d737b81ebffc03f536ffe67cbcd27ebb65f794f20d9916f95f64d45"
+            },
+            {
+              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.1.1/flipper-z-f7-update-foxfw-v2.1.1.tar",
+              "target": "f7",
+              "type": "update_tar",
+              "sha256": "55cc03aaa24e6c54e3b0580f4e98e298d74c23b9d7f1c910b29e77ab2e0cc67d"
+            },
+            {
+              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.1.1/flipper-z-f7-update-foxfw-v2.1.1.tgz",
+              "target": "f7",
+              "type": "update_tgz",
+              "sha256": "44298d7e6d5bc52bac5995dfab154b36e1f5124346b76cdf5bf055fd368018e2"
+            },
+            {
+              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.1.1/flipper-z-f7-updater-foxfw-v2.1.1.bin",
+              "target": "f7",
+              "type": "updater_bin",
+              "sha256": "4b272ccdb3c82b8a8c7e7efd70580b9f077ac1d7092dd24e4ae9fbf341caa344"
+            },
+            {
+              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.1.1/flipper-z-f7-updater-foxfw-v2.1.1.dfu",
+              "target": "f7",
+              "type": "updater_dfu",
+              "sha256": "152ac1e67d50ac3a124d5bc75d959b8992e7414627d1fe2bee192bd52dac33b5"
+            },
+            {
+              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.1.1/flipper-z-f7-updater-foxfw-v2.1.1.elf",
+              "target": "f7",
+              "type": "updater_elf",
+              "sha256": "3d0132f96d96d8c45749a320081c9806b6b7b19e4a6410e9bf86a9a7990e52f3"
+            },
+            {
+              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.1.1/flipper-z-f7-updater-foxfw-v2.1.1.json",
+              "target": "f7",
+              "type": "updater_json",
+              "sha256": "1d1a1c3f5cb4301b92dc17470a2ebaab7efc4e28ab11ec06e259629d7890788e"
+            }
+          ]
+        },
+        {
           "version": "2.1",
           "changelog": "",
           "timestamp": 1793789144,
@@ -294,79 +367,6 @@
               "target": "f7",
               "type": "updater_json",
               "sha256": "b27c09a52a37eecf3939b833fb99c8c454a3696560c0e1cb61a8890b35976082"
-            }
-          ]
-        },
-        {
-          "version": "2.0.10",
-          "changelog": "",
-          "timestamp": 1790766433,
-          "files": [
-            {
-              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.0.10/flipper-z-f7-firmware-foxfw-v2.0.10.elf",
-              "target": "f7",
-              "type": "firmware_elf",
-              "sha256": "97cf48957a48fe54dd7102b99d00be3d710521ec55f53a3baa3d9008d71dc586"
-            },
-            {
-              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.0.10/flipper-z-f7-full-foxfw-v2.0.10.bin",
-              "target": "f7",
-              "type": "full_bin",
-              "sha256": "bfb9ad9d6edd2060a66d03b230a7d9ce75923484ec6ff35fbbc791af9c700626"
-            },
-            {
-              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.0.10/flipper-z-f7-full-foxfw-v2.0.10.dfu",
-              "target": "f7",
-              "type": "full_dfu",
-              "sha256": "4357cd505b0dd0dc395f5c3ce7a002e6d9bef4da8c7a30d93237938ad5adc8d9"
-            },
-            {
-              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.0.10/flipper-z-f7-full-foxfw-v2.0.10.json",
-              "target": "f7",
-              "type": "full_json",
-              "sha256": "a6d8b473b084eba30dbf0b66c0b0888d3388a09c42e6298950ea2d216c1c8ccd"
-            },
-            {
-              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.0.10/flipper-z-f7-sdk-foxfw-v2.0.10.zip",
-              "target": "f7",
-              "type": "sdk_zip",
-              "sha256": "1a4eb89e6f5363b1c228ec30b7e8619a3eb003d067210ac1c667a871fdf2b8a9"
-            },
-            {
-              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.0.10/flipper-z-f7-update-foxfw-v2.0.10.tar",
-              "target": "f7",
-              "type": "update_tar",
-              "sha256": "f3f20d44ff811720a47d79269457b4cde69a71135a6108c004f7b1227c6d9d39"
-            },
-            {
-              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.0.10/flipper-z-f7-update-foxfw-v2.0.10.tgz",
-              "target": "f7",
-              "type": "update_tgz",
-              "sha256": "9aff87beea3ee1c561e5d8d4426a6e37f56251e8e9e73f9364d43d78aa128702"
-            },
-            {
-              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.0.10/flipper-z-f7-updater-foxfw-v2.0.10.bin",
-              "target": "f7",
-              "type": "updater_bin",
-              "sha256": "c24e409f7153644fdb0bb265d2582b850ec254225ebccc860b4b969f4d2e763d"
-            },
-            {
-              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.0.10/flipper-z-f7-updater-foxfw-v2.0.10.dfu",
-              "target": "f7",
-              "type": "updater_dfu",
-              "sha256": "7d418d609d6ef63f934a07efbc7afdc11076a2d117b19cd9451f078d9ab27bed"
-            },
-            {
-              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.0.10/flipper-z-f7-updater-foxfw-v2.0.10.elf",
-              "target": "f7",
-              "type": "updater_elf",
-              "sha256": "416b83a78b407f5399f62a18f5e5746d9b4aabd4235ecf6d977c7eae543441f9"
-            },
-            {
-              "url": "https://github.com/FoxFW/flipperzero-firmware/releases/download/v2.0.10/flipper-z-f7-updater-foxfw-v2.0.10.json",
-              "target": "f7",
-              "type": "updater_json",
-              "sha256": "a6d8b473b084eba30dbf0b66c0b0888d3388a09c42e6298950ea2d216c1c8ccd"
             }
           ]
         }
