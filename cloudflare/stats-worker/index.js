@@ -9,6 +9,7 @@ const SEMVER = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const COUNTRY = /^[A-Z][A-Z0-9]$/;
 const REPO = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]{1,100}$/;
+const RUN_URL = /^https:\/\/github\.com\/FoxFW\/foxfw-fap-compiler\/actions\/runs\/\d{1,20}$/;
 const HIDDEN_REPOS = [];
 const REPO_LIST_LIMIT = 50;
 const RECENT_LIMIT = 25;
@@ -151,6 +152,18 @@ function countryOf(request) {
   return typeof c === 'string' && COUNTRY.test(c) ? c : 'XX';
 }
 
+// 2-letter CF country code -> full English name (Workers ship full ICU, so Intl.DisplayNames works).
+function countryName(code) {
+  if (code === 'XX') return 'Unknown';
+  if (code === 'T1') return 'Tor network';
+  try {
+    const name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code);
+    return name && name !== code ? name : code;
+  } catch (_) {
+    return code;
+  }
+}
+
 function validHit(body) {
   if (!body || typeof body !== 'object') return null;
   const app = APPS[body.app];
@@ -177,7 +190,9 @@ function validHit(body) {
     if (!REPO.test(body.repo) || repoName === '.' || repoName === '..' || repoName.endsWith('.git')) return null;
     if (result === 'ok' || stage === 'build') repo = body.repo;
   }
-  return { app: body.app, target, fw, result, stage, link, repo };
+  let runUrl = '';
+  if (body.app === 'fap' && typeof body.runUrl === 'string' && RUN_URL.test(body.runUrl)) runUrl = body.runUrl;
+  return { app: body.app, target, fw, result, stage, link, repo, runUrl };
 }
 
 async function repoIsPublic(env, key, name) {
@@ -199,7 +214,47 @@ async function recordRepo(env, hit, day) {
   await env.DB.prepare(REPO_UPSERT).bind(day, key, hit.repo, ok, 1 - ok, new Date().toISOString(), ok).run();
 }
 
-async function handleHit(request, env) {
+// Build the FoxBOT message text for one install/compile event, in the maintainer's format.
+// Firmware installs carry no error detail (keeps the channel clean); a fap failure carries the
+// GitHub build-log URL instead. Connection failures (user couldn't reach their device) are skipped.
+// Returns null when nothing should be posted.
+function discordContent(hit, country) {
+  const who = countryName(country || 'XX');
+  const when = '<t:' + Math.floor(Date.now() / 1000) + ':f>';
+  if (hit.app === 'foxfw' || hit.app === 'esp32') {
+    if (hit.result === 'fail' && hit.stage === 'connect') return null;
+    const name = hit.app === 'foxfw' ? 'FoxFW' : 'ESP32 FW';
+    const ver = hit.fw ? hit.fw + ' ' : '';
+    const state = hit.result === 'ok' ? 'SUCCESS' : 'FAILED';
+    return name + ' ' + ver + 'install ' + state + '! User from ' + who + ' on ' + when + '.';
+  }
+  if (hit.app === 'fap') {
+    const state = hit.result === 'ok' ? 'SUCCESS' : 'FAILED';
+    let msg = 'FAP COMPILER - ' + state + '! User from ' + who + ' on ' + when + '.';
+    if (hit.repo) msg += '\nRepo: https://github.com/' + hit.repo;
+    if (hit.result === 'fail' && hit.runUrl) msg += '\nError URL: ' + hit.runUrl;
+    return msg;
+  }
+  return null;
+}
+
+// Fire-and-forget; gated on the DISCORD_WEBHOOK_URL secret (no-op until set), never blocks /hit.
+// Posts as username "FoxBOT"; allowed_mentions disabled so a repo/URL can never ping anyone.
+async function postDiscord(env, hit, country) {
+  if (!env.DISCORD_WEBHOOK_URL) return;
+  const content = discordContent(hit, country);
+  if (!content) return;
+  try {
+    await fetch(env.DISCORD_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      // flags: 4 = SUPPRESS_EMBEDS -> links stay clickable but Discord does not unfurl them into preview cards.
+      body: JSON.stringify({ username: 'FoxBOT', content: content, allowed_mentions: { parse: [] }, flags: 4 }),
+    });
+  } catch (_) {}
+}
+
+async function handleHit(request, env, ctx) {
   const origin = request.headers.get('Origin') || '';
   if (!ALLOWED_ORIGINS.includes(origin)) return respond({ error: 'forbidden' }, 403, { 'Cache-Control': 'no-store' });
   const headers = hitHeaders(origin);
@@ -221,6 +276,10 @@ async function handleHit(request, env) {
     .run();
   if (hit.repo) {
     try { await recordRepo(env, hit, day); } catch (_) {}
+  }
+  if (env.DISCORD_WEBHOOK_URL) {
+    const p = postDiscord(env, hit, countryOf(request));
+    if (ctx && ctx.waitUntil) ctx.waitUntil(p); else await p;
   }
   return respond(null, 204, headers);
 }
@@ -338,7 +397,7 @@ async function handleStats(url, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     try {
       if (request.method === 'OPTIONS') {
@@ -347,7 +406,7 @@ export default {
         return respond(null, 204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS' });
       }
       if (!env.DB) return respond({ error: 'statistics database is not bound (binding name: DB)' }, 503, statsHeaders(0));
-      if (url.pathname === '/hit' && request.method === 'POST') return await handleHit(request, env);
+      if (url.pathname === '/hit' && request.method === 'POST') return await handleHit(request, env, ctx);
       if (url.pathname === '/stats' && request.method === 'GET') return await handleStats(url, env);
       if (url.pathname === '/' && request.method === 'GET') {
         return respond({ service: 'foxfw-stats', apps: Object.keys(APPS), endpoints: ['GET /stats?app=<app>&month=YYYY-MM', 'POST /hit'] }, 200, statsHeaders(0));

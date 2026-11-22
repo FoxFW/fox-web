@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>if (window.self !== window.top) document.documentElement.classList.add("embedded-frame");</script>
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>FoxFW v2.1 — FAP Compiler</title>
+<title>FoxFW v2.1.1 — FAP Compiler</title>
 <style>
 html { zoom: 80%; }
 *{scrollbar-width:thin;scrollbar-color:#3a3a3a transparent}
@@ -122,7 +122,7 @@ h1,h2,h3{font-family:'Orbitron',sans-serif}
 <body>
 <header class="topbar">
   <div class="tb-left">
-    <div class="logo">🦊 <span>FoxFW</span> v2.1</div>
+    <div class="logo">🦊 <span>FoxFW</span> v2.1.1</div>
     <div class="badge">FAP COMPILER</div>
   </div>
   <div class="tb-status">
@@ -138,7 +138,7 @@ h1,h2,h3{font-family:'Orbitron',sans-serif}
 <div class="wrap">
 
   <div class="fwcard">
-    <div class="fwf"><div class="k">Firmware</div><div class="v">FoxFW v2.1</div></div>
+    <div class="fwf"><div class="k">Firmware</div><div class="v">FoxFW v2.1.1</div></div>
     <div class="fwf"><div class="k">Builder</div><div class="v d">GitHub Actions · fbt</div></div>
     <div class="fwf"><div class="k">Output</div><div class="v d">.fap for Flipper Zero</div></div>
   </div>
@@ -321,7 +321,7 @@ async function startCompile() {
     pgStep(100, 'Done'); pgTotal(100);
     $('pgfill-step').classList.remove('pulse'); $('pgfill-total').classList.remove('pulse');
     $('sbox').classList.add('show');
-    $('smsg').textContent = fapName + ' is ready — built against FoxFW v2.1.';
+    $('smsg').textContent = fapName + ' is ready — built against FoxFW v2.1.1.';
     $('runlink').innerHTML = '<a href="' + run.html_url + '" target="_blank" rel="noopener">View build log on GitHub →</a>';
     connUI('on', 'Compiled ✓', fapName);
     reportStat('ok', '', repoUrl);

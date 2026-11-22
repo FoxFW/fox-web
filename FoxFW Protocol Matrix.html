@@ -1,0 +1,127 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>FoxFW Protocol Matrix</title>
+<style>
+/* Layout: sticky filter bar over a dense, scannable protocol grid; Fox dark identity */
+:root{
+  --bg:#f4f6f9; --surface:#ffffff; --surface2:#eef1f6; --line:#d7dde6;
+  --fg:#141921; --muted:#5a6676; --accent:#e8740c; --accent-weak:#fbe7d2;
+  --replay:#e8740c; --replay-bg:#fbe7d2; --encode:#0f8a6a; --encode-bg:#d6f0e7;
+  --none:#c23b3b; --none-bg:#f7dcdc; --raw:#5a6676; --raw-bg:#e3e8ef;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#080b11; --surface:#10151d; --surface2:#161d28; --line:#232c3a;
+  --fg:#e8edf4; --muted:#8894a5; --accent:#ff8a1e; --accent-weak:#2a1d0e;
+  --replay:#ff8a1e; --replay-bg:#2a1d0e; --encode:#35d6a4; --encode-bg:#0e241d;
+  --none:#ff6b6b; --none-bg:#2a1414; --raw:#8894a5; --raw-bg:#1a212c; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#080b11; --surface:#10151d; --surface2:#161d28; --line:#232c3a;
+  --fg:#e8edf4; --muted:#8894a5; --accent:#ff8a1e; --accent-weak:#2a1d0e;
+  --replay:#ff8a1e; --replay-bg:#2a1d0e; --encode:#35d6a4; --encode-bg:#0e241d;
+  --none:#ff6b6b; --none-bg:#2a1414; --raw:#8894a5; --raw-bg:#1a212c; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0;max-width:1080px;margin:0 auto}
+header.hero{padding-block:28px 10px}
+.kick{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+h1{font-size:clamp(26px,5vw,38px);margin:0;letter-spacing:-.02em;text-wrap:balance}
+.sub{color:var(--muted);margin:8px 0 0;max-width:60ch}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:22px 0}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 14px;min-width:0}
+.tile .n{font-family:var(--mono);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.tile .l{font-size:12px;color:var(--muted);margin-top:6px}
+.tile.t-replay .n{color:var(--replay)} .tile.t-encode .n{color:var(--encode)}
+.tile.t-none .n{color:var(--none)} .tile.t-raw .n{color:var(--raw)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.search{flex:1 1 200px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:var(--fg);font-family:var(--mono);font-size:13px}
+.search:focus{outline:2px solid var(--accent);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--mono);font-size:12px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 11px;cursor:pointer;user-select:none}
+.chip[aria-pressed="true"]{color:var(--fg);border-color:var(--accent);background:var(--accent-weak)}
+h2{font-size:18px;margin:30px 0 4px;letter-spacing:-.01em}
+.secsub{color:var(--muted);font-size:13px;margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:11px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface2)}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.name{font-family:var(--mono);white-space:nowrap}
+td.note{color:var(--muted);font-size:12px}
+.tag{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;letter-spacing:.02em}
+.tag.replay{color:var(--replay);background:var(--replay-bg)} .tag.encode{color:var(--encode);background:var(--encode-bg)}
+.tag.none{color:var(--none);background:var(--none-bg)} .tag.raw{color:var(--raw);background:var(--raw-bg)}
+.mk{margin:14px 0 0}.mk h3{font-family:var(--mono);font-size:13px;margin:0 0 8px;color:var(--accent);letter-spacing:.02em}
+.mkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.mkcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 14px;min-width:0}
+.mkcard ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.mkcard li{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12.5px}
+.mkcard li .pn{font-family:var(--mono);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{color:var(--muted);font-size:12px;padding-block:26px 34px;border-top:1px solid var(--line);margin-top:30px}
+.hl{color:var(--accent)}
+.count{font-family:var(--mono);color:var(--muted);font-size:12px;margin-left:auto}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+</style>
+
+<div class="wrap">
+<header class="hero">
+  <p class="kick">FoxFW 2.1.1 · SubGHz</p>
+  <h1>Protocol Send Matrix</h1>
+  <p class="sub">Every sub-GHz protocol FoxFW decodes has a working <strong>Send</strong> button — a functional clone, a reconstructed replay (re-detectable, counter stale), or raw pulses. No protocol is decode-only. Filter, search, and edit as the list changes.</p>
+</header>
+
+<div class="tiles" id="tiles"></div>
+
+<div class="bar">
+  <input class="search" id="q" type="text" placeholder="search protocol…" autocomplete="off" aria-label="Search protocols">
+  <div class="chips" id="chips"></div>
+  <span class="count" id="count"></span>
+</div>
+
+<div class="tscroll"><table id="tbl"><thead><tr><th>Protocol</th><th>Decode</th><th>Send button</th><th>Method</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="empty" id="empty" hidden>No protocols match.</div>
+
+<h2>Supported vehicles by make</h2>
+<p class="secsub">The automotive RKE protocols, grouped by manufacturer. Year/model coverage isn't fully encoded in the firmware — fill those in here as they're confirmed.</p>
+<div id="makes"></div>
+
+<div class="foot">
+  <strong class="hl">168</strong> protocols · <strong class="hl">41</strong> reconstructed replay · <strong class="hl">125</strong> clone encoders · <strong class="hl">2</strong> raw · <strong class="hl">0</strong> decode-only — <strong class="hl">every protocol has a Send button</strong>. Generated from the FoxFW registry &amp; <code>enc_recon_manchester</code> spec table. Edit this page to keep it current.
+</div>
+</div>
+
+<script>
+const DATA=[{"name":"allstar_firefly","send":"encode","disp":"Allstar Firefly","make":null,"note":""},{"name":"alps_rke","send":"replay","disp":"Alps RKE","make":null,"note":"toolbox Manchester"},{"name":"alutech_at_4n","send":"encode","disp":"Alutech At 4N","make":null,"note":""},{"name":"ansonic","send":"encode","disp":"Ansonic","make":null,"note":""},{"name":"astrostart","send":"replay","disp":"Astrostart","make":null,"note":"gap-width PWM"},{"name":"audi","send":"encode","disp":"Audi","make":"Audi/VW","note":""},{"name":"audi_v1","send":"encode","disp":"Audi V1","make":"Audi/VW","note":""},{"name":"audi_v2","send":"replay","disp":"Audi V2","make":"Audi/VW","note":"short-preamble Manchester"},{"name":"audi_v3","send":"replay","disp":"Audi V3","make":"Audi/VW","note":"inverted Manchester"},{"name":"audiovox","send":"replay","disp":"Audiovox","make":"Audi/VW","note":"mark-width PWM + sync mark"},{"name":"beninca_arc","send":"encode","disp":"Beninca Arc","make":null,"note":""},{"name":"belkorn","send":"encode","disp":"Belkorn","make":null,"note":"118-bit OOK gate clone"},{"name":"bett","send":"encode","disp":"Bett","make":null,"note":""},{"name":"bin_raw","send":"raw","disp":"Bin Raw","make":null,"note":""},{"name":"bmw_cas3","send":"encode","disp":"BMW Cas3","make":"BMW/Mini","note":""},{"name":"bmw_cas4","send":"replay","disp":"BMW Cas4","make":"BMW/Mini","note":"toolbox Manchester"},{"name":"bmw_v2","send":"replay","disp":"BMW V2","make":"BMW/Mini","note":"Manchester 56b"},{"name":"bmw_v3","send":"replay","disp":"BMW V3","make":"BMW/Mini","note":"Manchester 95b"},{"name":"bmw_v4","send":"encode","disp":"BMW V4","make":"BMW/Mini","note":""},{"name":"came","send":"encode","disp":"Came","make":null,"note":""},{"name":"came_atomo","send":"encode","disp":"Came Atomo","make":null,"note":""},{"name":"came_twee","send":"encode","disp":"Came Twee","make":null,"note":""},{"name":"cardin_s508","send":"replay","disp":"Cardin S508","make":null,"note":"Manchester 868FM"},{"name":"chamb_code","send":"encode","disp":"Chamb Code","make":null,"note":""},{"name":"chevrolet_v0","send":"replay","disp":"Chevrolet V0","make":"GM (Chevrolet)","note":"IEEE Manchester"},{"name":"chrysler","send":"encode","disp":"Chrysler","make":"Chrysler/Jeep","note":""},{"name":"clemsa","send":"encode","disp":"Clemsa","make":null,"note":""},{"name":"code_alarm","send":"replay","disp":"Code Alarm","make":null,"note":"manchester_advance"},{"name":"compustar","send":"replay","disp":"Compustar","make":null,"note":"mark-width PWM"},{"name":"continental_rke","send":"replay","disp":"Continental RKE","make":null,"note":"Manchester (zerobit)"},{"name":"datsun_lada","send":"encode","disp":"Datsun Lada","make":"Nissan/Datsun","note":""},{"name":"dickert_mahs","send":"encode","disp":"Dickert Mahs","make":null,"note":""},{"name":"ditec_gol4","send":"encode","disp":"Ditec Gol4","make":null,"note":""},{"name":"doitrand","send":"encode","disp":"Doitrand","make":null,"note":""},{"name":"doorbell32","send":"encode","disp":"Doorbell32","make":null,"note":""},{"name":"dooya","send":"encode","disp":"Dooya","make":null,"note":""},{"name":"ducato_v0","send":"replay","disp":"Ducato V0","make":"Fiat (Ducato)","note":"Manchester + sync"},{"name":"elplast","send":"encode","disp":"Elplast","make":null,"note":""},{"name":"faac_slh","send":"encode","disp":"Faac Slh","make":null,"note":""},{"name":"faac_tm","send":"encode","disp":"Faac Tm","make":null,"note":""},{"name":"feron","send":"encode","disp":"Feron","make":null,"note":""},{"name":"fiat_marelli","send":"encode","disp":"Fiat Marelli","make":"Fiat/Chrysler","note":""},{"name":"fiat_spa","send":"encode","disp":"Fiat Spa","make":"Fiat/Chrysler","note":""},{"name":"fiat_v0","send":"encode","disp":"Fiat V0","make":"Fiat/Chrysler","note":""},{"name":"fiat_v1","send":"encode","disp":"Fiat V1","make":"Fiat/Chrysler","note":""},{"name":"fiat_v2","send":"encode","disp":"Fiat V2","make":"Fiat/Chrysler","note":""},{"name":"fiat_v2_v3_v5","send":"encode","disp":"Fiat V2 V3 V5","make":"Fiat/Chrysler","note":""},{"name":"ford_v0","send":"encode","disp":"Ford V0","make":"Ford","note":""},{"name":"ford_v1","send":"encode","disp":"Ford V1","make":"Ford","note":""},{"name":"ford_v2","send":"encode","disp":"Ford V2","make":"Ford","note":""},{"name":"ford_v3","send":"encode","disp":"Ford V3","make":"Ford","note":""},{"name":"freezer","send":"encode","disp":"Freezer","make":null,"note":""},{"name":"gangqi","send":"encode","disp":"Gangqi","make":null,"note":""},{"name":"gate_tx","send":"encode","disp":"Gate TX","make":null,"note":""},{"name":"gm","send":"encode","disp":"Gm","make":"GM","note":""},{"name":"gm_rke","send":"replay","disp":"GM RKE","make":"GM","note":"PPM mark+gap"},{"name":"hay21","send":"encode","disp":"Hay21","make":null,"note":""},{"name":"hcs361","send":"replay","disp":"HCS361","make":null,"note":"KeeLoq-PWM reconstruction"},{"name":"hcs362","send":"replay","disp":"HCS362","make":null,"note":"KeeLoq-PWM reconstruction"},{"name":"hitag2","send":"replay","disp":"Hitag2","make":null,"note":"Manchester (both-polarity)"},{"name":"hollarm","send":"encode","disp":"Hollarm","make":null,"note":""},{"name":"holtek","send":"encode","disp":"Holtek","make":null,"note":""},{"name":"holtek_th12x","send":"encode","disp":"Holtek TH12x","make":null,"note":""},{"name":"honda_static","send":"encode","disp":"Honda Static","make":"Honda","note":""},{"name":"honda_v1","send":"encode","disp":"Honda V1","make":"Honda","note":""},{"name":"honda_v10","send":"replay","disp":"Honda V10","make":"Honda","note":"sliding half-bit Manchester"},{"name":"honda_v2_v3","send":"encode","disp":"Honda V2 V3","make":"Honda","note":""},{"name":"honda_v4","send":"encode","disp":"Honda V4","make":"Honda","note":""},{"name":"honda_v5","send":"replay","disp":"Honda V5","make":"Honda","note":"custom-LUT Manchester (new honda_fsm)"},{"name":"honda_v6","send":"replay","disp":"Honda V6","make":"Honda","note":"3-variant: stock45 Manchester / pandora / 313 trit (hv6_fsm)"},{"name":"honda_v7","send":"replay","disp":"Honda V7","make":"Honda","note":"matched-pair PWM"},{"name":"honda_v8","send":"replay","disp":"Honda V8","make":"Honda","note":"inverted PWM (KeeLoq)"},{"name":"honda_v9","send":"replay","disp":"Honda V9","make":"Honda","note":"half-bit Manchester"},{"name":"honeywell","send":"encode","disp":"Honeywell","make":null,"note":""},{"name":"honeywell_wdb","send":"encode","disp":"Honeywell WDB","make":null,"note":""},{"name":"hormann","send":"encode","disp":"Hormann","make":null,"note":""},{"name":"hormann_bisecur","send":"replay","disp":"Hormann Bisecur","make":null,"note":"Manchester 868FM"},{"name":"hundai","send":"encode","disp":"Hundai","make":null,"note":""},{"name":"hyundai_kia_rio","send":"encode","disp":"Hyundai Kia Rio","make":"Hyundai","note":""},{"name":"ido","send":"encode","disp":"IDO","make":null,"note":""},{"name":"intertechno_v3","send":"encode","disp":"Intertechno V3","make":null,"note":""},{"name":"jarolift","send":"encode","disp":"Jarolift","make":null,"note":""},{"name":"jeep_v0","send":"replay","disp":"Jeep V0","make":"Jeep","note":"audi-family Manchester"},{"name":"keeloq","send":"encode","disp":"Keeloq","make":null,"note":""},{"name":"keyfinder","send":"encode","disp":"Keyfinder","make":null,"note":""},{"name":"keyfinder2","send":"encode","disp":"Keyfinder2","make":null,"note":""},{"name":"kia_v0","send":"encode","disp":"Kia V0","make":"Kia","note":""},{"name":"kia_v1","send":"encode","disp":"Kia V1","make":"Kia","note":""},{"name":"kia_v2","send":"encode","disp":"Kia V2","make":"Kia","note":""},{"name":"kia_v3_v4","send":"encode","disp":"Kia V3 V4","make":"Kia","note":""},{"name":"kia_v5","send":"encode","disp":"Kia V5","make":"Kia","note":""},{"name":"kia_v6","send":"encode","disp":"Kia V6","make":"Kia","note":""},{"name":"kia_v7","send":"encode","disp":"Kia V7","make":"Kia","note":""},{"name":"kinggates_stylo_4k","send":"encode","disp":"Kinggates Stylo 4K","make":null,"note":""},{"name":"land_rover_v0","send":"encode","disp":"Land Rover V0","make":"Land Rover","note":""},{"name":"ldv_v0","send":"replay","disp":"LDV V0","make":"LDV/Maxus","note":"Manchester 128b"},{"name":"legrand","send":"encode","disp":"Legrand","make":null,"note":""},{"name":"lexus_v0","send":"replay","disp":"Lexus V0","make":"Toyota/Lexus","note":"audi-family Manchester"},{"name":"linear","send":"encode","disp":"Linear","make":null,"note":""},{"name":"linear_delta3","send":"encode","disp":"Linear Delta3","make":null,"note":""},{"name":"magellan","send":"encode","disp":"Magellan","make":null,"note":""},{"name":"marantec","send":"encode","disp":"Marantec","make":null,"note":""},{"name":"marantec24","send":"encode","disp":"Marantec24","make":null,"note":""},{"name":"mastercode","send":"encode","disp":"Mastercode","make":null,"note":""},{"name":"mazda_infinity","send":"encode","disp":"Mazda Infinity","make":"Mazda","note":""},{"name":"mazda_siemens","send":"encode","disp":"Mazda Siemens","make":"Mazda","note":""},{"name":"mazda_v0","send":"encode","disp":"Mazda V0","make":"Mazda","note":""},{"name":"mazda_v1","send":"replay","disp":"Mazda V1","make":"Mazda","note":"KeeLoq Manchester"},{"name":"mazda_v2","send":"encode","disp":"Mazda V2","make":"Mazda","note":""},{"name":"megacode","send":"encode","disp":"Megacode","make":null,"note":""},{"name":"mercedes","send":"encode","disp":"Mercedes","make":"Mercedes","note":""},{"name":"mic6sc2","send":"replay","disp":"Mic6Sc2","make":null,"note":"manchester_advance"},{"name":"mitsubishi_v0","send":"encode","disp":"Mitsubishi V0","make":"Mitsubishi","note":""},{"name":"mitsubishi_v0a","send":"encode","disp":"Mitsubishi V0A","make":"Mitsubishi","note":""},{"name":"mitsubishi_v1","send":"replay","disp":"Mitsubishi V1","make":"Mitsubishi","note":"Manchester"},{"name":"nero_radio","send":"encode","disp":"Nero Radio","make":null,"note":""},{"name":"nero_sketch","send":"encode","disp":"Nero Sketch","make":null,"note":""},{"name":"nice_flo","send":"encode","disp":"Nice Flo","make":null,"note":""},{"name":"nice_flor_s","send":"encode","disp":"Nice Flor S","make":null,"note":""},{"name":"nidec_rke","send":"replay","disp":"Nidec RKE","make":null,"note":"mark-width PWM + sync"},{"name":"nissan_v0","send":"replay","disp":"Nissan V0","make":"Nissan","note":"differential Manchester"},{"name":"nord_ice","send":"encode","disp":"Nord Ice","make":null,"note":""},{"name":"opel_mokka","send":"replay","disp":"Opel Mokka","make":"Opel/Vauxhall","note":"268-bit FSK Manchester (structural rebuild)"},{"name":"opel_v0","send":"replay","disp":"Opel V0","make":"Opel/Vauxhall","note":"burst-width PWM"},{"name":"opel_v1","send":"replay","disp":"Opel V1","make":"Opel/Vauxhall","note":"toolbox Manchester (XTEA)"},{"name":"peugot_v0","send":"encode","disp":"Peugot V0","make":"Peugeot","note":""},{"name":"phoenix_v2","send":"encode","disp":"Phoenix V2","make":null,"note":""},{"name":"porsche_cayenne","send":"encode","disp":"Porsche Cayenne","make":"Porsche","note":""},{"name":"porsche_touareg","send":"encode","disp":"Porsche Touareg","make":"Porsche","note":""},{"name":"power_smart","send":"encode","disp":"Power Smart","make":null,"note":""},{"name":"prastel","send":"encode","disp":"Prastel","make":null,"note":""},{"name":"princeton","send":"encode","disp":"Princeton","make":null,"note":""},{"name":"proteco","send":"encode","disp":"Proteco","make":null,"note":"24-bit static clone"},{"name":"psa","send":"encode","disp":"PSA","make":"PSA (Peugeot/Citro\u00ebn)","note":""},{"name":"psa2","send":"encode","disp":"PSA2","make":"PSA (Peugeot/Citro\u00ebn)","note":""},{"name":"raw","send":"raw","disp":"Raw","make":null,"note":""},{"name":"renault_v0","send":"encode","disp":"Renault V0","make":"Renault","note":""},{"name":"renault_v1","send":"encode","disp":"Renault V1","make":"Renault","note":""},{"name":"renault_v2","send":"replay","disp":"Renault V2","make":"Renault","note":"half-bit Manchester"},{"name":"renault_v3","send":"replay","disp":"Renault V3","make":"Renault","note":"NRZ run-length"},{"name":"renault_v4","send":"replay","disp":"Renault V4","make":"Renault","note":"Manchester + long sync"},{"name":"revers_rb2","send":"encode","disp":"Revers Rb2","make":null,"note":""},{"name":"roger","send":"encode","disp":"Roger","make":null,"note":""},{"name":"rojaflex","send":"encode","disp":"Rojaflex","make":null,"note":""},{"name":"santa_fe","send":"encode","disp":"Santa Fe","make":"Hyundai (Santa Fe)","note":""},{"name":"scher_khan","send":"encode","disp":"Scher Khan","make":null,"note":""},{"name":"secplus_v1","send":"encode","disp":"Secplus V1","make":null,"note":""},{"name":"secplus_v2","send":"encode","disp":"Secplus V2","make":null,"note":""},{"name":"sheriff_cfm","send":"encode","disp":"Sheriff CFM","make":null,"note":""},{"name":"siemens_vdo","send":"replay","disp":"Siemens Vdo","make":null,"note":"manchester_advance"},{"name":"smc5326","send":"encode","disp":"Smc5326","make":null,"note":""},{"name":"somfy_keytis","send":"encode","disp":"Somfy Keytis","make":null,"note":""},{"name":"somfy_telis","send":"encode","disp":"Somfy Telis","make":null,"note":""},{"name":"star_line","send":"encode","disp":"Star Line","make":null,"note":""},{"name":"sti3353","send":"encode","disp":"Sti3353","make":null,"note":""},{"name":"subaru","send":"encode","disp":"Subaru","make":"Subaru","note":""},{"name":"subaru_liberty_gt","send":"encode","disp":"Subaru Liberty Gt","make":"Subaru","note":""},{"name":"suzuki","send":"encode","disp":"Suzuki","make":"Suzuki","note":""},{"name":"telcoma_edge","send":"encode","disp":"Telcoma Edge","make":null,"note":""},{"name":"telecrane","send":"encode","disp":"Telecrane","make":null,"note":"2-FSK clone (byte-exact, fixed-code)"},{"name":"tesla_charge","send":"encode","disp":"Tesla Charge","make":"Tesla","note":""},{"name":"toyota","send":"encode","disp":"Toyota","make":"Toyota","note":""},{"name":"toyota_v0","send":"encode","disp":"Toyota V0","make":"Toyota","note":""},{"name":"treadmill37","send":"encode","disp":"Treadmill37","make":null,"note":""},{"name":"urmet","send":"encode","disp":"Urmet","make":null,"note":""},{"name":"vag","send":"encode","disp":"VAG","make":"Audi/VW","note":""},{"name":"vag_polo","send":"replay","disp":"VAG Polo","make":"Audi/VW","note":"Manchester + sync"},{"name":"x10","send":"encode","disp":"X10","make":null,"note":""}];
+const LABEL={replay:"Reconstructed replay",encode:"Clone / encoder",raw:"Raw only",none:"Decode-only (no send)"};
+const SHORT={replay:"Replay",encode:"Clone",raw:"Raw",none:"None"};
+const ORDER=["replay","encode","raw","none"];
+const counts=ORDER.reduce((a,k)=>(a[k]=DATA.filter(d=>d.send===k).length,a),{});
+// tiles
+const tiles=[["total","All protocols",DATA.length,""],["replay","Reconstructed replay",counts.replay,"t-replay"],["encode","Clone encoders",counts.encode,"t-encode"],["raw","Raw only",counts.raw,"t-raw"],["none","Decode-only",counts.none,"t-none"]];
+document.getElementById("tiles").innerHTML=tiles.map(([k,l,n,c])=>`<div class="tile ${c}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+// chips
+let active=new Set();
+const chipsEl=document.getElementById("chips");
+chipsEl.innerHTML=ORDER.map(k=>`<button class="chip" data-k="${k}" aria-pressed="false">${SHORT[k]} · ${counts[k]}</button>`).join("");
+chipsEl.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k;if(active.has(k))active.delete(k);else active.add(k);b.setAttribute("aria-pressed",active.has(k));render();});
+const qEl=document.getElementById("q");
+qEl.addEventListener("input",render);
+function render(){
+  const q=qEl.value.trim().toLowerCase();
+  const rows=DATA.filter(d=>(active.size===0||active.has(d.send))&&(!q||d.name.includes(q)||d.disp.toLowerCase().includes(q)||(d.note&&d.note.toLowerCase().includes(q))));
+  document.getElementById("rows").innerHTML=rows.map(d=>`<tr><td class="name">${d.disp}</td><td>yes</td><td><span class="tag ${d.send}">${LABEL[d.send]}</span></td><td class="note">${d.note|| (d.send==="encode"?"native encoder":d.send==="raw"?"raw capture":d.send==="none"?"needs capture / unverifiable":"")}</td></tr>`).join("");
+  document.getElementById("empty").hidden=rows.length>0;
+  document.getElementById("count").textContent=rows.length+" / "+DATA.length;
+}
+render();
+// makes
+const byMake={};
+DATA.filter(d=>d.make).forEach(d=>{(byMake[d.make]=byMake[d.make]||[]).push(d)});
+const mk=Object.keys(byMake).sort();
+document.getElementById("makes").innerHTML=`<div class="mkgrid">`+mk.map(m=>`<div class="mkcard"><h3>${m}</h3><ul>`+byMake[m].sort((a,b)=>a.name.localeCompare(b.name)).map(d=>`<li><span class="pn">${d.disp}</span><span class="tag ${d.send}">${SHORT[d.send]}</span></li>`).join("")+`</ul></div>`).join("")+`</div>`;
+</script>
+</body></html>
