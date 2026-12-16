@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>if (window.self !== window.top) document.documentElement.classList.add("embedded-frame");</script>
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>FoxFW v2.1.1 — FAP Compiler</title>
+<title>FoxFW v2.1.2 — FAP Compiler</title>
 <style>
 html { zoom: 80%; }
 *{scrollbar-width:thin;scrollbar-color:#3a3a3a transparent}
@@ -88,7 +88,7 @@ code{background:#111;border:1px solid #444;border-radius:3px;padding:1px 6px;fon
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style id="neon-skin">
-:root{--orange:#ff7a18;--dark:#0a0710;--mid:#140d1e;--card:#160f22;--border:#3a2b56;--light:#e9e2f2;--accent:#ff9a3c;--green:#49d17f;--red:#ff6b6b;--glow:rgba(255,122,24,.3);--purple:#b06bff;--fox:#ff7a18}
+:root{--orange:#ff7a18;--dark:#0a0710;--mid:#140d1e;--card:#160f22;--border:#3a2b56;--light:#e9e2f2;--accent:#ffb15c;--green:#49d17f;--red:#ff6b6b;--glow:rgba(255,122,24,.3);--purple:#b06bff;--fox:#ff7a18}
 html{background:var(--dark)}
 body{color:var(--light);background:var(--dark);background-image:radial-gradient(60vw 50vh at 12% -6%,rgba(255,122,24,.16),transparent 60%),radial-gradient(55vw 55vh at 100% 0%,rgba(176,107,255,.2),transparent 60%),radial-gradient(70vw 60vh at 50% 125%,rgba(176,107,255,.1),transparent 60%);background-attachment:fixed}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.45;background-image:linear-gradient(rgba(176,107,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(176,107,255,.06) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(circle at 50% 12%,#000,transparent 82%);mask-image:radial-gradient(circle at 50% 12%,#000,transparent 82%)}
@@ -117,12 +117,15 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opa
 #log,.console,.log,pre{background:#0b0712!important;border-color:var(--border)!important}
 h1,h2,h3{font-family:'Orbitron',sans-serif}
 #backTop{background:linear-gradient(135deg,var(--orange),var(--purple))!important}
+.rchip{border:1px solid var(--border);background:rgba(255,122,24,.08);color:var(--accent);font-size:.76rem;padding:4px 10px;border-radius:20px;cursor:pointer;font-family:Consolas,monospace}
+.rchip:hover{border-color:var(--orange)}
+input[type=text],select,.log,code,#badgeMd,#badgeHtml,#fapResult{font-family:'Share Tech Mono','Consolas','Courier New',monospace}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="tb-left">
-    <div class="logo">🦊 <span>FoxFW</span> v2.1.1</div>
+    <div class="logo">🦊 <span>FoxFW</span> v2.1.2</div>
     <div class="badge">FAP COMPILER</div>
   </div>
   <div class="tb-status">
@@ -138,7 +141,7 @@ h1,h2,h3{font-family:'Orbitron',sans-serif}
 <div class="wrap">
 
   <div class="fwcard">
-    <div class="fwf"><div class="k">Firmware</div><div class="v">FoxFW v2.1.1</div></div>
+    <div class="fwf"><div class="k">Firmware</div><div class="v">FoxFW v2.1.2</div></div>
     <div class="fwf"><div class="k">Builder</div><div class="v d">GitHub Actions · fbt</div></div>
     <div class="fwf"><div class="k">Output</div><div class="v d">.fap for Flipper Zero</div></div>
   </div>
@@ -157,10 +160,31 @@ h1,h2,h3{font-family:'Orbitron',sans-serif}
       <div>
         <label>Subfolder (multi-app repos)</label>
         <input type="text" id="subdirInput" placeholder="repo root">
+        <select id="subdirSelect" style="display:none;width:100%;background:#111;border:1px solid var(--border);color:var(--light);padding:11px 13px;border-radius:6px;font-size:.92rem;margin-top:0"></select>
       </div>
+    </div>
+    <div id="channelWrap" style="display:none;margin-top:14px">
+      <label>FoxFW SDK channel</label>
+      <select id="channelSelect" style="width:100%;background:#111;border:1px solid var(--border);color:var(--light);padding:11px 13px;border-radius:6px;font-size:.92rem"></select>
     </div>
     <button class="bflash" id="btnCompile" onclick="startCompile()">⚙ Compile .FAP</button>
     <div class="notice warn" id="compileErr"></div>
+  </div>
+
+  <div id="recentWrap" style="display:none;margin:-6px 0 12px">
+    <label>Recent</label><div id="recentChips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+  </div>
+
+  <div class="card" style="margin-top:-6px">
+    <div class="adv-toggle" onclick="toggleBadge()"><span id="badgeArrow">▸</span> Add a “Compile on FoxFW” badge to your README</div>
+    <div id="badgeRow" style="display:none;margin-top:12px">
+      <img id="badgePreview" alt="Compile on FoxFW" style="height:20px;vertical-align:middle">
+      <label style="margin-top:12px">Markdown</label>
+      <input type="text" id="badgeMd" readonly onclick="this.select()">
+      <label>HTML</label>
+      <input type="text" id="badgeHtml" readonly onclick="this.select()">
+      <p class="muted" style="margin-top:8px">Fill the repo (and Advanced options) above, then copy. The badge links to a prefilled compile on this page.</p>
+    </div>
   </div>
 
   <div class="sbox" id="sbox">
@@ -168,7 +192,9 @@ h1,h2,h3{font-family:'Orbitron',sans-serif}
     <h3>Compiled!</h3>
     <p id="smsg"></p>
     <button class="bsm pri" id="btnDownload" onclick="downloadFap()">⬇ Download .fap</button>
+    <button class="bsm" onclick="copyShare(this)" style="margin-left:8px">🔗 Share this build</button>
     <span class="runlink" id="runlink"></span>
+    <div class="notice tip show" style="margin-top:14px;text-align:left">💾 Drop the <code>.fap</code> into <code>apps/</code> (any subfolder) on your Flipper's SD card — easiest with qFlipper or FoxDen's file manager.</div>
   </div>
 
   <div class="pgwrap2" id="pgwrap2">
@@ -178,6 +204,14 @@ h1,h2,h3{font-family:'Orbitron',sans-serif}
 
   <div class="log" id="log"></div>
   <div id="statsMount" style="margin-top:18px"></div>
+
+  <div class="card">
+    <h2>Check a .fap</h2>
+    <p class="muted">Upload a compiled <code>.fap</code> to read its API version and hardware target — entirely in your browser, nothing is uploaded.</p>
+    <input type="file" id="fapFile" accept=".fap" onchange="checkFap(this.files[0])"
+      style="width:100%;background:#111;border:1px solid var(--border);color:#aaa;padding:10px;border-radius:6px;font-size:.85rem">
+    <div class="notice" id="fapResult" style="margin-top:14px"></div>
+  </div>
 </div>
 
 <script src="assets/js/fox-stats.js"></script>
@@ -199,11 +233,13 @@ function repoNameFromUrl(url) {
 let fapBlob = null, fapName = null;
 let busy = false;
 let seenSteps = {};
+let logBuffer = '';
 
 function log(msg, cls) {
   const el = document.createElement('div');
   if (cls) el.className = cls;
   el.textContent = '> ' + msg;
+  logBuffer += msg + '\n';
   $('log').appendChild(el);
   $('log').classList.add('show');
   $('log').scrollTop = 9e9;
@@ -230,6 +266,40 @@ function showErr(msg) {
   n.classList.add('show');
 }
 function clearErr() { $('compileErr').classList.remove('show'); }
+const FAIL_RULES = [
+  [/no application\.fam|No application\.fam at/i,
+   "No <code>application.fam</code> was found at that path. If this is a multi-app repo, open <strong>Advanced options</strong> and set <strong>Subfolder</strong> to the app's folder. Otherwise double-check the repo URL."],
+  [/api[_ ]version|too old|too new|incompatible api|SDK.*mismatch|wrong api/i,
+   "This app hasn't been updated for FoxFW's current SDK (API mismatch). It'll build once the developer updates it for the latest API."],
+  [/hardware[_ ]target|!f7\b|target.*f18|not.*flipper zero/i,
+   "This app targets different Flipper hardware, not the Flipper Zero (f7)."],
+  [/repository not found|could not read username|couldn't find remote ref|ref.*not found|fatal: could not read/i,
+   "Couldn't fetch that repo or ref. Check the URL is a <strong>public</strong> repo and that the branch/tag/commit (Advanced options) is right."],
+  [/timed? ?out|timeout|cancelled|timed_out/i,
+   "The build ran past the time limit. Try again in a minute \u2014 the SDK cache is usually warm on a retry."],
+  [/429|too many requests|cooldown/i,
+   "You're compiling a little fast \u2014 there's a short per-visitor cooldown. Wait ~90 seconds and try again."],
+  [/\berror:/i,
+   "The app's code didn't compile against FoxFW's SDK \u2014 it most likely needs updating for the current API. The build log has the exact compiler error."],
+];
+function explainFailure(raw) {
+  const hay = (raw || '') + '\n' + logBuffer;
+  for (const [re, msg] of FAIL_RULES) if (re.test(hay)) return msg;
+  return null;
+}
+function showFailure(raw, runUrl) {
+  const friendly = explainFailure(raw);
+  const n = $('compileErr');
+  let html = '<strong>\u274c ' + (friendly ? 'Build didn\u2019t finish' : 'Compile failed') + '</strong>';
+  if (friendly) html += '<div style="margin-top:6px">' + friendly + '</div>';
+  html += '<details style="margin-top:8px"><summary style="cursor:pointer;color:#c89">Technical details</summary>' +
+          '<div style="margin-top:6px;font-family:Consolas,monospace;font-size:.8rem;color:#e08080;white-space:pre-wrap">' +
+          (raw || '').replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])) + '</div>';
+  if (runUrl) html += '<div style="margin-top:6px"><a href="' + runUrl + '" target="_blank" rel="noopener" style="color:#80c890">View full build log on GitHub \u2192</a></div>';
+  html += '</details>';
+  n.innerHTML = html;
+  n.classList.add('show');
+}
 function toggleAdvanced() {
   const row = $('advRow');
   const open = row.style.display !== 'none';
@@ -276,7 +346,7 @@ async function startCompile() {
   busy = true;
   $('btnCompile').disabled = true;
   $('sbox').classList.remove('show');
-  $('log').innerHTML = ''; $('log').classList.add('show');
+  $('log').innerHTML = ''; $('log').classList.add('show'); logBuffer = '';
   $('pgwrap2').classList.add('show');
   $('pgfill-step').classList.add('pulse'); $('pgfill-total').classList.add('pulse');
   pgStep(0, 'Dispatching workflow…'); pgTotal(2);
@@ -293,9 +363,10 @@ async function startCompile() {
 
   try {
     log('Requesting a build for ' + repoUrl + '…', 'in');
+    const chanVal = ($('channelWrap').style.display !== 'none' && $('channelSelect')) ? $('channelSelect').value : '';
     const { dispatchedAt } = await api('/compile', {
       method: 'POST',
-      body: { repoUrl, ref: refVal, subdir: subdirVal },
+      body: { repoUrl, ref: refVal, subdir: subdirVal, channel: chanVal },
     });
     log('Build requested ✓ — waiting for it to start…', 'ok');
     pgTotal(6);
@@ -321,13 +392,14 @@ async function startCompile() {
     pgStep(100, 'Done'); pgTotal(100);
     $('pgfill-step').classList.remove('pulse'); $('pgfill-total').classList.remove('pulse');
     $('sbox').classList.add('show');
-    $('smsg').textContent = fapName + ' is ready — built against FoxFW v2.1.1.';
+    $('smsg').textContent = fapName + ' is ready — built against FoxFW v2.1.2.';
     $('runlink').innerHTML = '<a href="' + run.html_url + '" target="_blank" rel="noopener">View build log on GitHub →</a>';
     connUI('on', 'Compiled ✓', fapName);
     reportStat('ok', '', repoUrl);
+    pushRecent(repoUrl, refVal, subdirVal);
   } catch (err) {
     reportStat('fail', statStage, repoUrl, runUrlForStat);
-    showErr(err.message);
+    showFailure(err.message, runUrlForStat);
     log('FAILED: ' + err.message, 'er');
     pgTotal(0); $('pgfill-step').classList.remove('pulse'); $('pgfill-total').classList.remove('pulse');
     connUI('err', 'Compile failed', 'See error above');
@@ -392,6 +464,140 @@ function downloadFap() {
   a.download = fapName;
   document.body.appendChild(a); a.click(); a.remove();
 }
+
+// ---- deep link / share ----
+function applyDeepLink() {
+  const q = new URLSearchParams(location.search);
+  let repo = q.get('repo'); const ref = q.get('ref'), sub = q.get('subdir');
+  if (repo) {
+    if (!/^https?:\/\//i.test(repo) && /^[\w.-]+\/[\w.-]+$/.test(repo)) repo = 'https://github.com/' + repo;
+    $('repoUrl').value = repo;
+  }
+  if (ref) $('refInput').value = ref;
+  if (sub) $('subdirInput').value = sub;
+  if ((ref || sub) && $('advRow').style.display === 'none') toggleAdvanced();
+  if (repo && (q.get('go') === '1' || q.get('go') === 'true')) setTimeout(startCompile, 400);
+}
+function buildShareUrl() {
+  const slug = repoSlug($('repoUrl').value) || $('repoUrl').value.trim();
+  if (!slug) return '';
+  const p = new URLSearchParams({ repo: slug });
+  const r = $('refInput').value.trim(), s = $('subdirInput').value.trim();
+  if (r) p.set('ref', r); if (s) p.set('subdir', s);
+  return location.origin + location.pathname + '?' + p.toString();
+}
+async function copyShare(btn) {
+  const u = buildShareUrl(); if (!u) return;
+  try { await navigator.clipboard.writeText(u); } catch {}
+  const t = btn.textContent; btn.textContent = '\u2713 Link copied'; setTimeout(() => btn.textContent = t, 1600);
+}
+// ---- badge ----
+const BADGE_SVG = location.origin + '/fox-web/assets/compile-on-foxfw.svg';
+function toggleBadge() {
+  const r = $('badgeRow'); const open = r.style.display !== 'none';
+  r.style.display = open ? 'none' : 'block';
+  $('badgeArrow').textContent = open ? '\u25b8' : '\u25be';
+  if (!open) renderBadge();
+}
+function renderBadge() {
+  const link = buildShareUrl() || (location.origin + location.pathname);
+  $('badgePreview').src = BADGE_SVG;
+  $('badgeMd').value = '[![Compile on FoxFW](' + BADGE_SVG + ')](' + link + ')';
+  $('badgeHtml').value = '<a href="' + link + '"><img src="' + BADGE_SVG + '" alt="Compile on FoxFW"></a>';
+}
+// ---- recent compiles ----
+const RECENT_KEY = 'foxfap_recent';
+function getRecent() { try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch { return []; } }
+function pushRecent(url, ref, sub) {
+  const slug = repoSlug(url); if (!slug) return;
+  let r = getRecent().filter(x => !(x.slug === slug && x.ref === ref && x.sub === sub));
+  r.unshift({ slug, ref: ref || '', sub: sub || '' }); r = r.slice(0, 6);
+  localStorage.setItem(RECENT_KEY, JSON.stringify(r)); renderRecent();
+}
+function renderRecent() {
+  const r = getRecent(), wrap = $('recentWrap'), box = $('recentChips');
+  if (!r.length) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block'; box.innerHTML = '';
+  r.forEach(x => {
+    const c = document.createElement('span'); c.className = 'rchip';
+    c.textContent = x.slug + (x.sub ? ' / ' + x.sub : '');
+    c.onclick = () => { $('repoUrl').value = 'https://github.com/' + x.slug;
+      $('refInput').value = x.ref; $('subdirInput').value = x.sub;
+      if ((x.ref || x.sub) && $('advRow').style.display === 'none') toggleAdvanced(); renderBadge(); };
+    box.appendChild(c);
+  });
+}
+// ---- .fap checker ----
+const FOXFW_TARGET = 7;
+let FOXFW_API = { major: 88, minor: 5 };
+function u16(d,o){return d[o]|(d[o+1]<<8);} function u32(d,o){return (d[o]|(d[o+1]<<8)|(d[o+2]<<16)|(d[o+3]<<24))>>>0;}
+async function checkFap(file) {
+  const out = $('fapResult'); if (!file) return;
+  const d = new Uint8Array(await file.arrayBuffer());
+  const isElf = d[0]===0x7f && d[1]===0x45 && d[2]===0x4c && d[3]===0x46;
+  let p = -1;
+  for (let i=0;i<d.length-20;i++){ if(d[i]===0x48&&d[i+1]===0x44&&d[i+2]===0x47&&d[i+3]===0x52){ p=i; break; } }
+  if (!isElf || p<0) { out.className='notice warn show'; out.innerHTML='<strong>Not a FoxFW/Flipper .fap</strong> \u2014 no app manifest found.'; return; }
+  const maj=u16(d,p+10), min=u16(d,p+8), tgt=u16(d,p+12), appv=u32(d,p+16);
+  let name=''; for(let i=p+20;i<p+52&&d[i];i++) name+=String.fromCharCode(d[i]);
+  const tgtTxt = tgt===FOXFW_TARGET ? 'Flipper Zero (f7) \u2713' : 'target '+tgt+' \u2014 NOT Flipper Zero';
+  let verdict='';
+  if (FOXFW_API) {
+    const ok = maj===FOXFW_API.major && min<=FOXFW_API.minor && tgt===FOXFW_TARGET;
+    verdict = ok ? '<div style="color:#5cd47a;margin-top:6px">\u2713 Loads on FoxFW (API '+FOXFW_API.major+'.'+FOXFW_API.minor+')</div>'
+                 : '<div style="color:#f06060;margin-top:6px">\u2717 Built for API '+maj+'.'+min+'; FoxFW is on '+FOXFW_API.major+'.'+FOXFW_API.minor+' \u2014 may not load</div>';
+  } else {
+    verdict = '<div style="color:#c9a;margin-top:6px">Compare the API above against your FoxFW build.</div>';
+  }
+  out.className='notice tip show';
+  out.innerHTML = '<strong>'+(name||'(unnamed app)')+'</strong>'+
+    '<div style="margin-top:6px;font-family:Consolas,monospace;font-size:.82rem">'+
+    'API version: '+maj+'.'+min+'<br>Hardware target: '+tgtTxt+'<br>App version: '+(appv>>>8)+'.'+(appv&0xff)+'</div>'+verdict;
+}
+// ---- multi-app auto-detect (Worker /apps) ----
+let appsCache = {};
+async function scanApps() {
+  const url = $('repoUrl').value.trim(), ref = $('refInput').value.trim();
+  if (!/github\.com\/[^/]+\/[^/]+/i.test(url)) return;
+  const key = url + '|' + ref;
+  if (appsCache[key]) { fillAppsDropdown(appsCache[key]); return; }
+  try {
+    const { apps } = await api('/apps?repo=' + encodeURIComponent(url) + (ref ? '&ref=' + encodeURIComponent(ref) : ''));
+    appsCache[key] = apps || []; fillAppsDropdown(apps || []);
+  } catch { /* leave the free-text Subfolder field as-is */ }
+}
+function fillAppsDropdown(apps) {
+  const sel = $('subdirSelect'), inp = $('subdirInput');
+  if (!apps || apps.length === 0) { sel.style.display = 'none'; inp.style.display = 'block'; return; }
+  if (apps.length === 1) {
+    sel.style.display = 'none'; inp.style.display = 'block';
+    if (apps[0] && !inp.value) { inp.value = apps[0]; if ($('advRow').style.display === 'none') toggleAdvanced(); }
+    return;
+  }
+  sel.innerHTML = apps.map(a => '<option value="' + a + '">' + (a || '(repo root)') + '</option>').join('');
+  sel.style.display = 'block'; inp.style.display = 'none';
+  if ($('advRow').style.display === 'none') toggleAdvanced();
+  inp.value = sel.value;
+  sel.onchange = () => { inp.value = sel.value; };
+}
+// ---- init ----
+document.addEventListener('DOMContentLoaded', () => {
+  applyDeepLink(); renderRecent();
+  $('repoUrl').addEventListener('change', scanApps);
+  ['repoUrl','refInput','subdirInput'].forEach(id => $(id).addEventListener('input', () => { if ($('badgeRow') && $('badgeRow').style.display!=='none') renderBadge(); }));
+  fetch('directory.json').then(r=>r.json()).then(j=>{
+    const chs=j.channels||[];
+    const rel=chs.find(c=>c.id==='release')||chs[0];
+    const v=((rel&&rel.versions)||[])[0];
+    if(v&&v.api){const a=String(v.api).split('.');FOXFW_API={major:+a[0],minor:+a[1]||0};}
+    if(chs.length>1){
+      const sel=$('channelSelect');
+      sel.innerHTML=chs.map(c=>'<option value="'+c.id+'">'+(c.title||c.id)+'</option>').join('');
+      sel.value=rel?rel.id:chs[0].id;
+      $('channelWrap').style.display='block';
+    }
+  }).catch(()=>{});
+});
 
 if (window.FoxStats) window.FoxStats.init({ app: 'fap', mount: '#statsMount' });
 </script>
