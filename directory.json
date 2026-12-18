@@ -3,7 +3,7 @@
     {
       "id": "release",
       "title": "Stable Release Channel",
-      "description": "Stable FoxFW2.0 releases.",
+      "description": "Stable FoxFW releases.",
       "versions": [
         {
           "version": "2.1.2",
