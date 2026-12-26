@@ -96,6 +96,7 @@ figcaption{color:var(--text-faint);font-size:.84rem;margin-top:9px;font-style:it
   <a href="#device">Device Info</a>
   <a href="#firmware">Firmware Updates</a>
   <a href="#files">File Manager</a>
+  <a href="#sync">Sync</a>
   <a href="#cli">CLI Console</a>
   <a href="#recovery">Recovery Tools</a>
   <a href="#keydb">Key Database</a>
@@ -133,9 +134,17 @@ figcaption{color:var(--text-faint);font-size:.84rem;margin-top:9px;font-style:it
   <h2>Connecting your Flipper</h2>
   <p>FoxDen talks to the Flipper two ways:</p>
   <ul>
-    <li><strong>USB</strong> — plug the Flipper in with a data cable. FoxDen connects automatically over its RPC protocol; the status pills top-right show <code>USB</code> · <code>RPC CONNECTION</code> and the COM port.</li>
+    <li><strong>USB</strong> — plug the Flipper in with a data cable. FoxDen connects automatically over its RPC protocol; the status pills top-right show <code>USB</code> · <code>RPC CONNECTION</code> and the COM port. </li>
     <li><strong>Bluetooth (BLE)</strong> — press <strong>Bluetooth</strong> on the connect screen to pair wirelessly. Great for the CLI and quick jobs when you don't want a cable.</li>
   </ul>
+  <p>The status pills at the top right are buttons. The two beside each other, such as <code>USB</code> and <code>RPC CONNECTION</code>, do the same thing. FoxDen always asks before it resets or disconnects.</p>
+  <table><thead><tr><th>Connection</th><th>What a click does</th></tr></thead><tbody>
+    <tr><td><code>USB</code></td><td>Resets the USB connection. FoxDen closes and reopens it, the same as unplugging and replugging the cable. It works from any tab.</td></tr>
+    <tr><td><code>BLE</code></td><td>Disconnects Bluetooth.</td></tr>
+    <tr><td><code>NO DEVICE</code></td><td>Looks for a Flipper on USB again.</td></tr>
+  </tbody></table>
+  <p>If FoxDen is busy with an update, a transmit or a tab change, a click tells you why it has to wait.</p>
+  <p>If another program is using the Flipper, the connect screen says so. Close that program and FoxDen connects by itself within a few seconds.</p>
   <figure>
     <img class="shot" src="assets/foxden/foxden-connect.png" alt="FoxDen connect screen">
     <figcaption>No device yet — plug in over USB, or tap Bluetooth to connect wirelessly.</figcaption>
@@ -181,13 +190,33 @@ figcaption{color:var(--text-faint);font-size:.84rem;margin-top:9px;font-style:it
   <ul>
     <li>Switch between <strong>grid</strong> and <strong>list</strong> views, filter by name, and sort.</li>
     <li>Drag files in from your PC to upload, or out to download.</li>
-    <li>Copy, rename and delete right from the browser.</li>
+    <li>Drag a box around files to select several, or use Ctrl+click.</li>
+    <li>Copy, rename and delete right from the browser. Delete always asks first, and warns you about folders the Flipper's apps need, such as <code>subghz/assets</code>.</li>
+    <li>Hover over a file to see what type it is, its exact size, when it was saved (FoxFW 2.1.3 or newer) and its full path. Sort by <strong>Date</strong> to put the newest files first.</li>
   </ul>
+</section>
+
+<section class="section" id="sync">
+  <h2>Sync</h2>
+  <p>Sync keeps a backup of your Flipper's files on this PC. It copies them in the background whenever the connection is idle and picks up where it left off. Each Flipper gets its own folder.</p>
+  <h3>Turning it on</h3>
+  <ul>
+    <li>Open <strong>Sync</strong> from the rail and click <strong>Sync: OFF</strong> to turn it on.</li>
+    <li>Click <strong>ENROLL FLIPPER</strong>. A Flipper only syncs with PCs it has been enrolled on, and it can be enrolled on more than one.</li>
+    <li>Under <strong>What to sync</strong>, tick the SD-card folders you want.</li>
+    <li>Pick how often it checks for changes with <strong>Sync Interval</strong>, or click <strong>Sync Now</strong>.</li>
+  </ul>
+  <h3>Where the files are</h3>
+  <p>In <code>Documents\FoxDen\FoxDenSync</code>, for installed and portable copies alike. The Sync page shows the exact folder. Turn Sync off and click <strong>Manage</strong> to open, rename or delete a Flipper's folder.</p>
+  <div class="box info"><strong>Updating from 1.0.0?</strong> Sync used to save next to <code>FoxDen.exe</code>. In Program Files, Windows usually blocks that, so Sync could say it was up to date without saving anything. If you have a <code>FoxDenSync</code> folder there, FoxDen copies it to Documents the first time it opens and leaves the old one alone.</div>
+  <h3>Sending files back</h3>
+  <p>If a file is in the PC folder but not on the Flipper, or the two are different, <strong>Send to Flipper</strong> lets you choose which ones to copy across. Sync never deletes your backup because a file was deleted from the Flipper.</p>
 </section>
 
 <section class="section" id="cli">
   <h2>CLI Console</h2>
-  <p>A direct serial command line to the Flipper. Unlike most of FoxDen, the CLI <strong>works on any firmware</strong> — no companion app on the device required — so it's a reliable fallback for diagnostics.</p>
+  <p>A direct serial command line to the Flipper. Unlike most of FoxDen, the CLI <strong>works on any firmware</strong> over USB — no companion app on the device required — so it's a reliable fallback for diagnostics.</p>
+  <p>Over <strong>Bluetooth</strong>, FoxDen starts a small bridge app on the Flipper for the CLI tab: <strong>Fox Companion</strong> (the same helper the Android app uses), or the older BLE CLI Bridge on FoxFW before 2.1.2. While it runs, the Flipper shows a live status screen — connection, uptime, data in and out, and the last command received. Press <strong>Back</strong> on the Flipper, or leave the CLI tab, to stop it. FoxDen carries its own copy of Fox Companion and installs it automatically when it connects to a Flipper (FoxFW 2.1.2 or newer) that doesn't have it, or whose copy is too old for this version of FoxDen.</p>
   <figure>
     <img class="shot" src="assets/foxden/foxden-cli.png" alt="FoxDen CLI console">
     <figcaption>The CLI console over Bluetooth, with one-tap command chips along the bottom.</figcaption>
@@ -243,7 +272,7 @@ figcaption{color:var(--text-faint);font-size:.84rem;margin-top:9px;font-style:it
       <ul>
         <li><strong>Device Info</strong> — the home view (firmware, SD card, backup/restore).</li>
         <li><strong>File manager</strong> — browse the SD card and internal flash.</li>
-        <li><strong>Firmware / Sync</strong> — updates and syncing.</li>
+        <li><strong>Sync</strong> — keeps a backup of your Flipper's files on this PC.</li>
         <li><strong>Recovery &amp; analysis tools</strong> — the key-recovery, NFC, Sub-GHz and signal-analysis offload tools.</li>
         <li><strong>Key Database</strong> — your recovered keys.</li>
         <li><strong>CLI Console</strong> — the serial command line, at the bottom.</li>
@@ -255,14 +284,17 @@ figcaption{color:var(--text-faint);font-size:.84rem;margin-top:9px;font-style:it
 
 <section class="section" id="updates">
   <h2>Keeping FoxDen up to date <span class="badge">New</span></h2>
-  <p>FoxDen checks its own release page on startup. When a newer version is available it shows an <strong>"App update available — Download Now"</strong> banner. Click <strong>Download Now</strong> to grab the new installer, or <strong>What's new</strong> to read the release notes. Run the downloaded installer and it replaces your current version in place.</p>
+  <p>FoxDen checks its own release page on startup. When a newer version is available it shows an <strong>"App update available — Download Now"</strong> banner. Click <strong>Download Now</strong> to grab the new installer, or <strong>What's new</strong> to read the release notes. Run the downloaded installer and it replaces your current version in place. Files saved by Sync are kept.</p>
   <div class="box info">The check is silent when you're already current or offline — it never interrupts your work.</div>
 </section>
 
 <section class="section" id="trouble">
   <h2>Troubleshooting</h2>
   <table><thead><tr><th>Symptom</th><th>Try this</th></tr></thead><tbody>
+    <tr><td>"Device is busy" when FoxDen opens</td><td>Another program has the Flipper's port. Close it and press <strong>Back</strong>. FoxDen connects within a few seconds.</td></tr>
+    <tr><td>Not sure which FoxDen you are running</td><td>Hover the mouse over the FOXDEN name at the top left. It shows the version and when it was built.</td></tr>
     <tr><td>Flipper not detected over USB</td><td>Swap to a known-good data cable, unlock the Flipper, and confirm the USB DFU driver was installed. Try a different USB port.</td></tr>
+    <tr><td>Connected over USB, but the screen or files don't respond</td><td>Click the <code>USB</code> pill at the top right and choose <strong>Reset</strong>. There is no need to unplug the cable.</td></tr>
     <tr><td>Bluetooth won't connect</td><td>Make sure BLE is enabled on the Flipper and it isn't already paired to a phone. Re-pair from the connect screen.</td></tr>
     <tr><td>A firmware update failed</td><td>Use <strong>Reinstall</strong>, or <strong>Restore</strong> your pre-update backup. As a last resort, "Install from file" with a known-good package.</td></tr>
     <tr><td>CLI shows nothing</td><td>The CLI works on any firmware — if it's blank, re-check the connection (USB/BLE) rather than the firmware.</td></tr>
